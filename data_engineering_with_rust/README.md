@@ -54,3 +54,17 @@ We’ll explore real-world examples, benchmark comparisons against traditional t
 1. Show off the viability of rust in this space
 2. Showcase all of the different crates that exist
 3. Give a short overview on how to get started
+
+## Motivation
+
+When I started working as a tech-lead in a data engineering role at [COMPANY] I wanted to use rust as an alternative to the existing Scala/Python based data pipelines.
+At the time the existing data pipelines were slow, unreliable and were costing [COMPANY] a lot of money.
+We needed to find a solution to fix the reliability and performance issues so I decided to spend some time investigating using rust for this task as some of the main benefits of the
+language are reliability and performance.
+During the investigation I was surprised to find a rich ecosystem of crates that were, at that point, already quite mature (arrow-rs, datafusion, polars and eventually delta-rs). 
+I spent some time rewriting the data ingestion part of the pipeline with datafusion as a sort of MVP and the results were really good. The pipeline was more reliable, faster, cheaper
+and significantly easier to maintain.
+This resulted in a decision to invest some time into re-writing almost all of the existing data pipelines using the patterns discovered in the MVP.
+Another key part of this initiative was to remove our reliance on a very large and costly Postgres instance and replace it with cheap S3 storage.
+In the end my team and I spent about a year re-architecting and re-writing all of our data pipelines from scratch in rust and managed to decrease run-times by up to 2 orders of magnitude
+while increasing reliablity/maintainability and reducing cost.

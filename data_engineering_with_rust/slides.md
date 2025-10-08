@@ -93,10 +93,10 @@ Enhances understanding, not required to operate
 
 # Analytical data enables you to ask questions
 
-* Do customers buying debugging ducks also purchase bath-time varieties?
-* Which rubber duck categories have the highest cart abandonment?
-* What's the customer journey from search to checkout?
-* Are users discovering our premium 🦀 rust-themed collection?
+- Do customers buying debugging ducks also purchase bath-time varieties?
+- Which rubber duck categories have the highest cart abandonment?
+- What's the customer journey from search to checkout?
+- Are users discovering our premium 🦀 rust-themed collection?
 
 <!--
 - These questions directly impact revenue
@@ -110,7 +110,7 @@ Enhances understanding, not required to operate
 
 <div data-marpit-fragment>
 
-_Amazon's recommendation features like "frequently bought together" drive 35% of revenue*_
+_Amazon's recommendation features like "frequently bought together" drive 35% of purchases*_
 
 </div>
 <div data-marpit-fragment>
@@ -170,14 +170,6 @@ Start collecting now, ask questions later
 
 </div>
 
-<div data-marpit-fragment>
-
-### But browsers are hostile environments:
-- Users navigate away quickly
-- Mobile networks are unreliable
-
-</div>
-
 <!--
 - Set up the problem: We need to capture every user interaction to get our €40M revenue lift
 - Browser environment is fundamentally unreliable for data collection
@@ -224,6 +216,7 @@ Start collecting now, ask questions later
 
 ### What happens to in-flight requests when users:
 
+- Use AdBlock
 - Navigate to another page?
 - Close the browser tab?
 - Lose mobile network connection?
@@ -292,7 +285,6 @@ A lightweight HTTP endpoint that accepts event data from browsers
 - **Connection pooling overhead** - limited connections
 - **Transaction overhead** - ACID guarantees we don't need
 - **Blocking I/O** - wait for write confirmation
-- **~100-500ms latency** ❌
 
 </div>
 
@@ -302,7 +294,6 @@ A lightweight HTTP endpoint that accepts event data from browsers
 
 - **Fire-and-forget** - just append to log
 - **Built for high throughput** - millions of events/sec
-- **~5-10ms latency** ✅
 
 </div>
 
@@ -511,25 +502,11 @@ producer.send(
 
 # Arrow Architecture: Data + Compute
 
-<div data-marpit-fragment>
-
 ### Core Components:
 
 - **Data structures** - Arrays, RecordBatches, Schemas
 - **Compute kernels** - Vectorized operations (filter, aggregate, join)
 - **Modular design** - Mix and match operations as needed
-
-</div>
-
-<div data-marpit-fragment>
-
-### SIMD Vectorization:
-
-- **Process multiple values simultaneously** - 8 values per CPU instruction
-- **Cache-friendly** - columnar layout reduces memory access
-- **Automatic optimization** - compiler generates efficient code
-
-</div>
 
 <!--
 - Arrow separates data representation from compute operations
@@ -550,25 +527,16 @@ producer.send(
 <!-- _footer: 📦 [arrow-rs](https://crates.io/crates/arrow) -->
 
 ```rust
-use arrow::array::{Int64Array, StringArray};
+use arrow::array::{Float64Array, Int64Array};
 use arrow::compute::kernels::aggregate;
-use arrow::record_batch::RecordBatch;
 
 // Create arrays with event data
-let user_ids = Int64Array::from(vec![1, 2, 1, 3, 2, 1]);
-let events = StringArray::from(vec![
-    "product_view", "add_to_cart", "product_view", 
-    "purchase", "product_view", "purchase"
-]);
+let cost = Float64Array::from(vec![37.0, 42.5, 15.0, 28.0, 55.0, 12.5]);
+let page_view_duration = Int64Array::from(vec![3500, 2100, 4200, 1500, 5800, 800]);
 
-// Group and aggregate with SIMD optimization
-let batch = RecordBatch::try_from_iter(vec![
-    ("user_id", Arc::new(user_ids)),
-    ("event_type", Arc::new(events)),
-])?;
-
-// Fast vectorized operations
-let view_count = aggregate::sum(&view_array)?;
+// Fast vectorized operations with SIMD
+let total_revenue = aggregate::sum(&cost)?;
+let avg_duration = aggregate::mean(&page_view_duration)?;
 ```
 
 <!--
@@ -632,12 +600,6 @@ let view_count = aggregate::sum(&view_array)?;
 - Perfect for analytics where you don't need traditional database features
 - Examples: DataFusion, DuckDB, Polars - all embeddable query processing engines
 -->
-
----
-
-![bg right](assets/code_examples.png)
-
-# Code Examples
 
 ---
 
@@ -713,7 +675,7 @@ product_views.write_parquet("s3://analytics/daily-views/", None).await?;
 
 ---
 
-![bg contain right:32%](assets/delta_table.png)
+![bg contain right:32%](assets/lakehouse_formats.png)
 
 # Lakehouse Table Formats
 
@@ -725,15 +687,15 @@ product_views.write_parquet("s3://analytics/daily-views/", None).await?;
 
 </div>
 
-<div data-marpit-fragment>
+<!--
+- Apache Iceberg - originally by Netflix
+- Delta Lake - Databricks' format
+- DuckLake - super new from the folks at DuckDB
+-->
 
-### Popular Table Formats:
+---
 
-- **Apache Iceberg** - originally by Netflix
-- **Delta Lake** - Databricks' format
-- **DuckLake** - super new from the folks at DuckDB
-
-</div>
+![bg contain](assets/delta_table.png)
 
 ---
 
@@ -840,6 +802,25 @@ let results = ctx.sql("
 - Delta Lake gives us reliability without database overhead
 - Our analytics service can query the latest data as soon as it's written
 - The entire stack costs <$100/month vs $7000+/year for traditional approaches
+-->
+
+---
+
+<!-- _footer: 📦 [datafusion](https://crates.io/crates/datafusion) -->
+
+# The Analytics Service
+
+### What does it do?
+
+- **Queries Delta tables** using DataFusion to create intermediate representations of data
+- **Orchestrates the queries** by executing on a schedule or via triggers
+- **Exports reports** for downstream consumers (dashboards, ML models, etc.)
+
+<!--
+- This is where we turn raw events into the €40M revenue opportunity
+- DataFusion lets us run complex SQL queries on Delta tables stored in S3
+- Results can be exported as Parquet files, JSON, or streamed to other services
+- All of this runs in a single Rust binary - no Spark cluster needed
 -->
 
 ---
