@@ -753,6 +753,8 @@ let results = ctx.sql("
 
 --- 
 
+![bg contain right:50%](assets/qrcode.png)
+
 # Thank You!
 
 **GitHub:** [@vigimite](https://github.com/vigimite)
