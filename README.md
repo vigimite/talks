@@ -5,6 +5,7 @@ This repo contains all of my talks and corresponding materials
 ## Index
 
 1. [Data Engieering with Rust](./data_engineering_with_rust/README.md)
+2. [Building Your Own Cloud: A Love Letter to Self-Hosting](./building_your_own_cloud/README.md)
 
 ##  About me
 
